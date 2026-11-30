@@ -1,0 +1,640 @@
+{
+  "item": [
+    {
+      "id": "a1c21f1e-14f4-48b0-b12c-b14c5a4bbe53",
+      "name": "01 - POST Cliente",
+      "request": {
+        "url": {
+          "path": [
+            "clientes"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"{{nomeRU}}\",\n  \"clienteDesde\": \"2026-11-30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "5ebba774-f76f-469a-9b55-02f6ddb46386",
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('clienteId');",
+              "pm.collectionVariables.unset('produtoId');",
+              "pm.collectionVariables.unset('pedidoId');"
+            ],
+            "_lastExecutionId": "03a3d8f0-2f25-4796-a7f6-76b64d86c01b"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "id": "b23b0985-acf4-4d5f-b94d-d08a1d7206be",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "    const resposta = pm.response.json();",
+              "    const registro = resposta;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro).to.have.all.keys('id', 'nome', 'clienteDesde');",
+              "        pm.expect(registro.nome).to.equal(pm.collectionVariables.get('nomeRU'));",
+              "        pm.expect(registro.clienteDesde).to.equal('2026-11-30');",
+              "    });",
+              "    if (Number.isInteger(registro.id) && registro.id > 0) {",
+              "        pm.collectionVariables.set('clienteId', String(registro.id));",
+              "    }",
+              "}"
+            ],
+            "_lastExecutionId": "b5fc89af-3731-4179-93cc-e67f738d4291"
+          }
+        }
+      ]
+    },
+    {
+      "id": "5f250f68-b330-4f69-a95f-4c4975197923",
+      "name": "02 - POST Produto",
+      "request": {
+        "url": {
+          "path": [
+            "produtos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Baozi tradicional\",\n  \"preco\": 8.50,\n  \"estoque\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "9cda12ff-8b93-4f03-8209-18376e7b30e4",
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('produtoId');"
+            ],
+            "_lastExecutionId": "03cbfe80-a93d-4de8-bce3-338d05d1ca95"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "id": "a7b4a6cd-84ae-4940-af8d-19d149612943",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "    const resposta = pm.response.json();",
+              "    const registro = resposta;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro).to.have.all.keys('id', 'nome', 'preco', 'estoque');",
+              "        pm.expect(registro.nome).to.equal('Baozi tradicional');",
+              "        pm.expect(registro.preco).to.equal(8.50);",
+              "        pm.expect(registro.estoque).to.equal(true);",
+              "    });",
+              "    if (Number.isInteger(registro.id) && registro.id > 0) {",
+              "        pm.collectionVariables.set('produtoId', String(registro.id));",
+              "    }",
+              "}"
+            ],
+            "_lastExecutionId": "a0436fa1-e57f-4db2-84f8-f13c09c63663"
+          }
+        }
+      ]
+    },
+    {
+      "id": "5d66f29c-7811-4556-8526-9e5936b71369",
+      "name": "03 - POST Pedido",
+      "request": {
+        "url": {
+          "path": [
+            "pedidos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clienteId\": {{clienteId}},\n  \"produtoId\": {{produtoId}},\n  \"quantidade\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "id": "1295b99a-694c-4543-ab89-f664df8dfac1",
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('pedidoId');"
+            ],
+            "_lastExecutionId": "900079f5-fd93-472b-bb2f-2dfe0dfc4746"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "id": "7f2cdaad-8d60-4bc8-ae9f-9f05d31ded7c",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "    const resposta = pm.response.json();",
+              "    const registro = resposta;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro).to.have.all.keys('id', 'cliente', 'produto', 'quantidade');",
+              "        pm.expect(registro.cliente.id).to.equal(Number(pm.collectionVariables.get('clienteId')));",
+              "        pm.expect(registro.cliente.nome).to.equal(pm.collectionVariables.get('nomeRU'));",
+              "        pm.expect(registro.cliente.clienteDesde).to.equal('2026-11-30');",
+              "        pm.expect(registro.produto.id).to.equal(Number(pm.collectionVariables.get('produtoId')));",
+              "        pm.expect(registro.produto.nome).to.equal('Baozi tradicional');",
+              "        pm.expect(registro.produto.preco).to.equal(8.50);",
+              "        pm.expect(registro.produto.estoque).to.equal(true);",
+              "        pm.expect(registro.quantidade).to.equal(3);",
+              "    });",
+              "    if (Number.isInteger(registro.id) && registro.id > 0) {",
+              "        pm.collectionVariables.set('pedidoId', String(registro.id));",
+              "    }",
+              "}"
+            ],
+            "_lastExecutionId": "777c34dc-a6b1-4d2b-be81-ba303bab1aa9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "1ad82fa9-f0b1-4880-b6f3-8bcf4bbe51c2",
+      "name": "04 - GET geral Clientes",
+      "request": {
+        "url": {
+          "path": [
+            "clientes"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "431550a9-8b47-4114-bbb9-fdbfb61ca17c",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "    const resposta = pm.response.json();",
+              "    const id = Number(pm.collectionVariables.get('clienteId'));",
+              "    const registro = Array.isArray(resposta) ? resposta.find(item => item.id === id) : undefined;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(resposta).to.be.an('array');",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro.id).to.equal(Number(pm.collectionVariables.get('clienteId')));",
+              "        pm.expect(registro).to.have.all.keys('id', 'nome', 'clienteDesde');",
+              "        pm.expect(registro.nome).to.equal(pm.collectionVariables.get('nomeRU'));",
+              "        pm.expect(registro.clienteDesde).to.equal('2026-11-30');",
+              "    });",
+              "}"
+            ],
+            "_lastExecutionId": "5b9e9a87-8e71-462d-a77e-4654205687ea"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a18c0568-17bf-484b-a3e8-cba90cd04731",
+      "name": "05 - GET geral Produtos",
+      "request": {
+        "url": {
+          "path": [
+            "produtos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "5228c861-2a7c-4d5c-b956-82511b712560",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "    const resposta = pm.response.json();",
+              "    const id = Number(pm.collectionVariables.get('produtoId'));",
+              "    const registro = Array.isArray(resposta) ? resposta.find(item => item.id === id) : undefined;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(resposta).to.be.an('array');",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro.id).to.equal(Number(pm.collectionVariables.get('produtoId')));",
+              "        pm.expect(registro).to.have.all.keys('id', 'nome', 'preco', 'estoque');",
+              "        pm.expect(registro.nome).to.equal('Baozi tradicional');",
+              "        pm.expect(registro.preco).to.equal(8.50);",
+              "        pm.expect(registro.estoque).to.equal(true);",
+              "    });",
+              "}"
+            ],
+            "_lastExecutionId": "020405bc-8242-4b18-bf50-b18848238a7a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c3f338e5-d559-4954-9840-30f0e813f689",
+      "name": "06 - GET geral Pedidos",
+      "request": {
+        "url": {
+          "path": [
+            "pedidos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "718e8d3c-472d-4ad2-8e95-fc83a2f1b6fb",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "    const resposta = pm.response.json();",
+              "    const id = Number(pm.collectionVariables.get('pedidoId'));",
+              "    const registro = Array.isArray(resposta) ? resposta.find(item => item.id === id) : undefined;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(resposta).to.be.an('array');",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro.id).to.equal(Number(pm.collectionVariables.get('pedidoId')));",
+              "        pm.expect(registro).to.have.all.keys('id', 'cliente', 'produto', 'quantidade');",
+              "        pm.expect(registro.cliente.id).to.equal(Number(pm.collectionVariables.get('clienteId')));",
+              "        pm.expect(registro.cliente.nome).to.equal(pm.collectionVariables.get('nomeRU'));",
+              "        pm.expect(registro.cliente.clienteDesde).to.equal('2026-11-30');",
+              "        pm.expect(registro.produto.id).to.equal(Number(pm.collectionVariables.get('produtoId')));",
+              "        pm.expect(registro.produto.nome).to.equal('Baozi tradicional');",
+              "        pm.expect(registro.produto.preco).to.equal(8.50);",
+              "        pm.expect(registro.produto.estoque).to.equal(true);",
+              "        pm.expect(registro.quantidade).to.equal(3);",
+              "    });",
+              "}"
+            ],
+            "_lastExecutionId": "0a14bed1-b793-45be-bb1c-523fbc422e34"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fee3ee29-5e49-4f95-86a4-0817955d8c07",
+      "name": "07 - GET por ID Cliente",
+      "request": {
+        "url": {
+          "path": [
+            "clientes",
+            "{{clienteId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "492d4791-7197-4eaa-b1f9-633f74a85f16",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "    const resposta = pm.response.json();",
+              "    const registro = resposta;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro.id).to.equal(Number(pm.collectionVariables.get('clienteId')));",
+              "        pm.expect(registro).to.have.all.keys('id', 'nome', 'clienteDesde');",
+              "        pm.expect(registro.nome).to.equal(pm.collectionVariables.get('nomeRU'));",
+              "        pm.expect(registro.clienteDesde).to.equal('2026-11-30');",
+              "    });",
+              "}"
+            ],
+            "_lastExecutionId": "8159c2f6-d976-46cb-8c0b-21c05932c2a2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c29db17f-0b2b-40d1-8f8a-bef042cae995",
+      "name": "08 - GET por ID Produto",
+      "request": {
+        "url": {
+          "path": [
+            "produtos",
+            "{{produtoId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "a6c114ec-925c-4ac6-b9e8-789ef0bc688d",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "    const resposta = pm.response.json();",
+              "    const registro = resposta;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro.id).to.equal(Number(pm.collectionVariables.get('produtoId')));",
+              "        pm.expect(registro).to.have.all.keys('id', 'nome', 'preco', 'estoque');",
+              "        pm.expect(registro.nome).to.equal('Baozi tradicional');",
+              "        pm.expect(registro.preco).to.equal(8.50);",
+              "        pm.expect(registro.estoque).to.equal(true);",
+              "    });",
+              "}"
+            ],
+            "_lastExecutionId": "7cff6953-36f5-4893-b02e-f43a3e35e32a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "479c5d45-1ffa-4022-ae26-9526bd2a6eec",
+      "name": "09 - GET por ID Pedido",
+      "request": {
+        "url": {
+          "path": [
+            "pedidos",
+            "{{pedidoId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "75d4bbbb-8d48-4dd9-94f0-0212a372d5ad",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "    const resposta = pm.response.json();",
+              "    const registro = resposta;",
+              "    pm.test('JSON e dados do estudo de caso', function () {",
+              "        pm.expect(registro).to.be.an('object');",
+              "        pm.expect(registro.id).to.be.a('number').and.above(0);",
+              "        pm.expect(registro.id).to.equal(Number(pm.collectionVariables.get('pedidoId')));",
+              "        pm.expect(registro).to.have.all.keys('id', 'cliente', 'produto', 'quantidade');",
+              "        pm.expect(registro.cliente.id).to.equal(Number(pm.collectionVariables.get('clienteId')));",
+              "        pm.expect(registro.cliente.nome).to.equal(pm.collectionVariables.get('nomeRU'));",
+              "        pm.expect(registro.cliente.clienteDesde).to.equal('2026-11-30');",
+              "        pm.expect(registro.produto.id).to.equal(Number(pm.collectionVariables.get('produtoId')));",
+              "        pm.expect(registro.produto.nome).to.equal('Baozi tradicional');",
+              "        pm.expect(registro.produto.preco).to.equal(8.50);",
+              "        pm.expect(registro.produto.estoque).to.equal(true);",
+              "        pm.expect(registro.quantidade).to.equal(3);",
+              "    });",
+              "}"
+            ],
+            "_lastExecutionId": "316a2235-e99d-42cf-8d17-2cf83bb16620"
+          }
+        }
+      ]
+    },
+    {
+      "id": "446d6b95-1f03-4148-ad12-85f040c4d354",
+      "name": "10 - DELETE Pedido",
+      "request": {
+        "url": {
+          "path": [
+            "pedidos",
+            "{{pedidoId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "DELETE"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "b941c646-99cd-48c1-a812-7313cfaa2eb7",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });",
+              "pm.test('Sem corpo', function () { pm.expect(pm.response.text()).to.equal(''); });"
+            ],
+            "_lastExecutionId": "a12ca92d-39f8-4d66-96dd-985ad48b1019"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2aa3fd12-02c7-4527-8f73-6d04a0dde71d",
+      "name": "11 - DELETE Produto",
+      "request": {
+        "url": {
+          "path": [
+            "produtos",
+            "{{produtoId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "DELETE"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "42ccbf2c-165d-4daf-9303-6bbddad05f71",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });",
+              "pm.test('Sem corpo', function () { pm.expect(pm.response.text()).to.equal(''); });"
+            ],
+            "_lastExecutionId": "23d5a2d4-4c54-49db-803d-a3465ab96860"
+          }
+        }
+      ]
+    },
+    {
+      "id": "e5f45954-6ae3-43a6-b0d7-10f1095bb00f",
+      "name": "12 - DELETE Cliente",
+      "request": {
+        "url": {
+          "path": [
+            "clientes",
+            "{{clienteId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "method": "DELETE"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "id": "d36afd81-eac0-4025-894c-81ac5ffc4980",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });",
+              "pm.test('Sem corpo', function () { pm.expect(pm.response.text()).to.equal(''); });"
+            ],
+            "_lastExecutionId": "6cae0297-159b-4281-bbea-c09a153add96"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "type": "any",
+      "value": "http://localhost:8080",
+      "key": "baseUrl"
+    },
+    {
+      "type": "any",
+      "value": "João Matheus Seguro5178744",
+      "key": "nomeRU"
+    },
+    {
+      "type": "any",
+      "value": "",
+      "key": "clienteId"
+    },
+    {
+      "type": "any",
+      "value": "",
+      "key": "produtoId"
+    },
+    {
+      "type": "any",
+      "value": "",
+      "key": "pedidoId"
+    }
+  ],
+  "info": {
+    "_postman_id": "f4c6e4dc-3974-4250-987d-1a3c5da4feb4",
+    "name": "Baozi Store - Trabalho acadêmico",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Execute as requisições de 01 a 12. Os POSTs guardam os IDs usados nas consultas e exclusões."
+  }
+}

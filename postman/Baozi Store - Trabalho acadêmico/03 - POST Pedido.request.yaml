@@ -1,0 +1,42 @@
+$kind: http-request
+url: "{{baseUrl}}/pedidos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clienteId": {{clienteId}},
+      "produtoId": {{produtoId}},
+      "quantidade": 3
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.unset('pedidoId');
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+      if (pm.response.code === 201) {
+          const resposta = pm.response.json();
+          const registro = resposta;
+          pm.test('JSON e dados do estudo de caso', function () {
+              pm.expect(registro).to.be.an('object');
+              pm.expect(registro.id).to.be.a('number').and.above(0);
+              pm.expect(registro).to.have.all.keys('id', 'cliente', 'produto', 'quantidade');
+              pm.expect(registro.cliente.id).to.equal(Number(pm.collectionVariables.get('clienteId')));
+              pm.expect(registro.cliente.nome).to.equal(pm.collectionVariables.get('nomeRU'));
+              pm.expect(registro.cliente.clienteDesde).to.equal('2026-11-30');
+              pm.expect(registro.produto.id).to.equal(Number(pm.collectionVariables.get('produtoId')));
+              pm.expect(registro.produto.nome).to.equal('Baozi tradicional');
+              pm.expect(registro.produto.preco).to.equal(8.50);
+              pm.expect(registro.produto.estoque).to.equal(true);
+              pm.expect(registro.quantidade).to.equal(3);
+          });
+          if (Number.isInteger(registro.id) && registro.id > 0) {
+              pm.collectionVariables.set('pedidoId', String(registro.id));
+          }
+      }
+    language: text/javascript
+order: 3000

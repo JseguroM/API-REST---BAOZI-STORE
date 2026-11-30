@@ -1,0 +1,8 @@
+$kind: collection
+description: Execute as requisi??es de 01 a 12. Os POSTs guardam os IDs usados nas consultas e exclus?es.
+variables:
+  baseUrl: http://localhost:8080
+  nomeRU: João Matheus Seguro5178744
+  clienteId: ""
+  produtoId: ""
+  pedidoId: ""

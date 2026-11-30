@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/clientes"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      if (pm.response.code === 200) {
+          const resposta = pm.response.json();
+          const id = Number(pm.collectionVariables.get('clienteId'));
+          const registro = Array.isArray(resposta) ? resposta.find(item => item.id === id) : undefined;
+          pm.test('JSON e dados do estudo de caso', function () {
+              pm.expect(resposta).to.be.an('array');
+              pm.expect(registro).to.be.an('object');
+              pm.expect(registro.id).to.be.a('number').and.above(0);
+              pm.expect(registro.id).to.equal(Number(pm.collectionVariables.get('clienteId')));
+              pm.expect(registro).to.have.all.keys('id', 'nome', 'clienteDesde');
+              pm.expect(registro.nome).to.equal(pm.collectionVariables.get('nomeRU'));
+              pm.expect(registro.clienteDesde).to.equal('2026-11-30');
+          });
+      }
+    language: text/javascript
+order: 4000

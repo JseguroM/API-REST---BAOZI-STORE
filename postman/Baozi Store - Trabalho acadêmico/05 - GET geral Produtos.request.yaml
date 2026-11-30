@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/produtos"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      if (pm.response.code === 200) {
+          const resposta = pm.response.json();
+          const id = Number(pm.collectionVariables.get('produtoId'));
+          const registro = Array.isArray(resposta) ? resposta.find(item => item.id === id) : undefined;
+          pm.test('JSON e dados do estudo de caso', function () {
+              pm.expect(resposta).to.be.an('array');
+              pm.expect(registro).to.be.an('object');
+              pm.expect(registro.id).to.be.a('number').and.above(0);
+              pm.expect(registro.id).to.equal(Number(pm.collectionVariables.get('produtoId')));
+              pm.expect(registro).to.have.all.keys('id', 'nome', 'preco', 'estoque');
+              pm.expect(registro.nome).to.equal('Baozi tradicional');
+              pm.expect(registro.preco).to.equal(8.50);
+              pm.expect(registro.estoque).to.equal(true);
+          });
+      }
+    language: text/javascript
+order: 5000

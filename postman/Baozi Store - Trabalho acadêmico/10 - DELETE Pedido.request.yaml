@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/pedidos/{{pedidoId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 204', function () { pm.response.to.have.status(204); });
+      pm.test('Sem corpo', function () { pm.expect(pm.response.text()).to.equal(''); });
+    language: text/javascript
+order: 10000
